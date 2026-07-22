@@ -1,24 +1,19 @@
-#include "__APP_NAME__Editor.h"
+﻿#include "SWGameGame.h"
 
-#ifdef _DEBUG
 #define ENGINE_INCLUDE
 #define RESOURCE_DIRECTORY
 #include <EngineInclude.h>
 
 #include "globalVariables/GlobalVariables.h"
+#include "input/InputManager.h"
 #include "scene/SceneManager.h"
-
-#include "editor/EditorController.h"
-#include "editor/sceneEditor/SceneEditor.h"
-#include "editor/setting/SettingWindow.h"
-#include "logger/Logger.h"
 
 using namespace OriGine;
 
-__APP_NAME__Editor::__APP_NAME__Editor()  = default;
-__APP_NAME__Editor::~__APP_NAME__Editor() = default;
+SWGameGame::SWGameGame()  = default;
+SWGameGame::~SWGameGame() = default;
 
-void __APP_NAME__Editor::Initialize(const std::vector<std::string>& _commandLines) {
+void SWGameGame::Initialize(const std::vector<std::string>& _commandLines) {
     variables_    = GlobalVariables::GetInstance();
     engine_       = Engine::GetInstance();
     sceneManager_ = std::make_unique<SceneManager>();
@@ -32,19 +27,14 @@ void __APP_NAME__Editor::Initialize(const std::vector<std::string>& _commandLine
     RegisterUsingSystems();
 
     ApplyWindowSettings();
-
-    EditorController::GetInstance()->AddEditor<SceneEditorWindow>(std::make_unique<SceneEditorWindow>());
-    EditorController::GetInstance()->AddEditor<SettingWindow>(std::make_unique<SettingWindow>());
-    EditorController::GetInstance()->Initialize();
 }
 
-void __APP_NAME__Editor::Finalize() {
-    EditorController::GetInstance()->Finalize();
+void SWGameGame::Finalize() {
     sceneManager_.reset();
     engine_->Finalize();
 }
 
-void __APP_NAME__Editor::Run() {
+void SWGameGame::Run() {
     while (!isEndRequest_) {
         if (engine_->ProcessMessage()) {
             isEndRequest_ = true;
@@ -52,12 +42,11 @@ void __APP_NAME__Editor::Run() {
         }
 
         engine_->BeginFrame();
-        EditorController::GetInstance()->Update();
+        // sceneManager_->Update();
         engine_->EndFrame();
 
         engine_->ScreenPreDraw();
+        // sceneManager_->Draw();
         engine_->ScreenPostDraw();
     }
 }
-
-#endif // _DEBUG
